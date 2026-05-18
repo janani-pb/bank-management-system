@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaPay · Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf8f4;
+    --sand: #f0ebe1;
+    --gold: #c9a84c;
+    --gold-light: #f5edcf;
+    --ink: #1c1a16;
+    --ink-soft: #5c5649;
+    --ink-muted: #9c9589;
+    --green: #2e7d5e;
+    --green-light: #d4ede4;
+    --green-bg: #edf7f3;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --border: #e2ddd4;
+    --white: #ffffff;
+    --shadow: 0 2px 12px rgba(28,26,22,0.07);
+    --shadow-md: 0 4px 24px rgba(28,26,22,0.1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── TOP NAV ── */
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 38px; height: 38px;
+    background: var(--ink);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .brand-name { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--ink); }
+  .topbar-badge {
+    background: var(--gold-light);
+    color: var(--ink-soft);
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.8px; text-transform: uppercase;
+    padding: 3px 10px; border-radius: 20px;
+    border: 1px solid #e0cc88;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .btn-logout {
+    padding: 8px 16px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--ink-soft); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-logout:hover { background: var(--sand); border-color: var(--ink-soft); color: var(--ink); }
+
+  /* ── TABS ── */
+  .tabs-wrap {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 32px;
+    display: flex; gap: 4px;
+  }
+  .tab {
+    padding: 16px 20px;
+    font-size: 14px; font-weight: 500;
+    color: var(--ink-muted); cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--ink); border-bottom-color: var(--gold); }
+  .tab-icon { font-size: 15px; }
+
+  /* ── MAIN ── */
+  .main { padding: 32px; max-width: 1100px; margin: 0 auto; }
+  .section { display: none; animation: fadeIn 0.25s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  .section-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 24px; color: var(--ink); }
+  .section-sub { font-size: 13.5px; color: var(--ink-muted); margin-top: 2px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .card-body { padding: 24px; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 10px 20px;
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 6px;
+    width: 100%; justify-content: center;
+  }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #2c2a24; box-shadow: 0 4px 12px rgba(28,26,22,0.18); }
+  .btn-success { background: var(--green); color: #fff; }
+  .btn-success:hover { background: #256650; }
+  .btn-danger { background: var(--red-light); color: var(--red); border: 1px solid #f5c6c2; }
+  .btn-danger:hover { background: #fad5d2; }
+  .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink-soft); }
+  .btn-outline:hover { background: var(--sand); }
+  .btn-sm { padding: 6px 12px; font-size: 12.5px; border-radius: 8px; width: auto; }
+  /* inline buttons (non-full-width) */
+  .btn-inline { width: auto; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--sand); }
+  th {
+    text-align: left; padding: 12px 16px;
+    font-size: 11.5px; font-weight: 600;
+    letter-spacing: 0.7px; text-transform: uppercase; color: var(--ink-soft);
+  }
+  td { padding: 14px 16px; font-size: 14px; color: var(--ink); border-top: 1px solid var(--border); }
+  tr:hover td { background: var(--cream); }
+  .empty-row td { text-align: center; color: var(--ink-muted); font-style: italic; padding: 32px; }
+
+  /* ── FORM ── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-grid .full { grid-column: 1 / -1; }
+  .field label {
+    display: block;
+    font-size: 12px; font-weight: 600;
+    color: var(--ink-soft);
+    letter-spacing: 0.5px; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .field input, .field select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; color: var(--ink);
+    background: var(--cream);
+    outline: none; transition: all 0.2s;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--gold);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(201,168,76,0.15);
+  }
+  .field input::placeholder { color: var(--ink-muted); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 28px; right: 28px;
+    padding: 14px 20px; border-radius: 12px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: var(--shadow-md);
+    transform: translateY(80px); opacity: 0;
+    transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+    z-index: 999; max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: var(--green); color: #fff; }
+  .toast.error { background: var(--red); color: #fff; }
+  .toast.info { background: var(--ink); color: #fff; }
+
+  /* ── RESULT PILL ── */
+  .result-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--green-bg); border: 1px solid #b2dfd0;
+    color: var(--green); border-radius: 10px;
+    padding: 10px 16px; font-size: 14px; font-weight: 500;
+    margin-top: 16px;
+  }
+  .result-pill span { font-weight: 700; }
+
+  /* ── BADGE ── */
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+  .badge-gold { background: var(--gold-light); color: #7a5e1a; }
+
+  /* ── BANKING CARDS ── */
+  .banking-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  .banking-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .banking-card h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+    color: var(--ink);
+  }
+  .banking-card .field { margin-bottom: 14px; }
+  .banking-card .field:last-of-type { margin-bottom: 20px; }
+
+  /* ── DIVIDER ── */
+  .card-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 0 0 20px 0;
+  }
+
+  .loading { text-align: center; padding: 28px; color: var(--ink-muted); font-size: 14px; }
+
+  @media (max-width: 768px) {
+    .banking-row { grid-template-columns: 1fr; }
+    .main { padding: 16px; }
+    .tabs-wrap { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topbar">
+  <div class="topbar-left">
+    <div class="brand-icon">🏦</div>
+    <span class="brand-name">Bank Management</span>
+    <span class="topbar-badge">Admin</span>
+  </div>
+  <div class="topbar-right">
+    <button class="btn-logout" onclick="logout()">← Sign Out</button>
+  </div>
+</nav>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tab active" onclick="switchTab('customers', this)">
+    <span class="tab-icon">👥</span> Customers
+  </div>
+  <div class="tab" onclick="switchTab('accounts', this)">
+    <span class="tab-icon">🏦</span> Accounts
+  </div>
+  <div class="tab" onclick="switchTab('transactions', this)">
+    <span class="tab-icon">📋</span> Transactions
+  </div>
+  <div class="tab" onclick="switchTab('add', this)">
+    <span class="tab-icon">➕</span> Add Customer
+  </div>
+  <div class="tab" onclick="switchTab('banking', this)">
+    <span class="tab-icon">💸</span> Deposit / Withdraw
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- CUSTOMERS SECTION -->
+  <div class="section active" id="sec-customers">
+    <div class="section-header">
+      <div>
+        <div class="section-title">All Customers</div>
+        <div class="section-sub">Manage registered bank customers</div>
+      </div>
+      <button class="btn btn-primary btn-inline" onclick="loadCustomers()">↻ Refresh</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="custTable">
+            <tr class="empty-row"><td colspan="5">Click Refresh to load customers</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACCOUNTS SECTION -->
+  <div class="section" id="sec-accounts">
+    <div class="section-header">
+      <div>
+        <div class="section-title">All Accounts</div>
+        <div class="section-sub">View account balances across all customers</div>
+      </div>
+      <button class="btn btn-primary btn-inline" onclick="loadAccounts()">↻ Refresh</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Customer</th><th>Account No.</th><th>Balance</th><th>Status</th></tr>
+          </thead>
+          <tbody id="accTable">
+            <tr class="empty-row"><td colspan="4">Click Refresh to load accounts</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSACTIONS SECTION -->
+  <div class="section" id="sec-transactions">
+    <div class="section-header">
+      <div>
+        <div class="section-title">All Transactions</div>
+        <div class="section-sub">Complete transaction history</div>
+      </div>
+      <button class="btn btn-primary btn-inline" onclick="loadTransactions()">↻ Refresh</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Customer</th><th>Type</th><th>Amount</th><th>Date</th></tr>
+          </thead>
+          <tbody id="txnTable">
+            <tr class="empty-row"><td colspan="4">Click Refresh to load transactions</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD CUSTOMER SECTION -->
+  <div class="section" id="sec-add">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Add New Customer</div>
+        <div class="section-sub">Create a new account — credentials are auto-generated</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>Full Name</label>
+            <input id="name" type="text" placeholder="e.g. Arjun Kumar">
+          </div>
+          <div class="field">
+            <label>Phone</label>
+            <input id="phone" type="tel" placeholder="e.g. 9876543210">
+          </div>
+          <div class="field">
+            <label>Email</label>
+            <input id="email" type="email" placeholder="e.g. arjun@email.com">
+          </div>
+          <div class="field">
+            <label>Address</label>
+            <input id="address" type="text" placeholder="e.g. 12 MG Road, Chennai">
+          </div>
+        </div>
+        <div style="margin-top: 20px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-inline" onclick="addCustomer()">✦ Create Customer</button>
+          <button class="btn btn-outline btn-inline" onclick="clearAddForm()">Clear Form</button>
+        </div>
+        <div id="addResult" style="display:none;" class="result-pill">
+          <span>✅</span>
+          <div id="addResultText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANKING SECTION -->
+  <div class="section" id="sec-banking">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Deposit / Withdraw</div>
+        <div class="section-sub">Manage account transactions manually</div>
+      </div>
+    </div>
+    <div class="banking-row">
+
+      <!-- DEPOSIT -->
+      <div class="banking-card">
+        <h3>💰 Deposit Funds</h3>
+        <div class="field">
+          <label>Account Number</label>
+          <input id="dep-accNo" type="text" placeholder="e.g. ACC001">
+        </div>
+        <div class="field">
+          <label>Amount (₹)</label>
+          <input id="dep-amount" type="number" placeholder="e.g. 5000" min="1">
+        </div>
+        <button class="btn btn-success" onclick="deposit()">+ Deposit</button>
+      </div>
+
+      <!-- WITHDRAW -->
+      <div class="banking-card">
+        <h3>💸 Withdraw Funds</h3>
+        <div class="field">
+          <label>Account Number</label>
+          <input id="wd-accNo" type="text" placeholder="e.g. ACC001">
+        </div>
+        <div class="field">
+          <label>Amount (₹)</label>
+          <input id="wd-amount" type="number" placeholder="e.g. 2000" min="1">
+        </div>
+        <button class="btn btn-danger" onclick="withdraw()">− Withdraw</button>
+      </div>
+
+      <!-- TRANSFER -->
+      <div class="banking-card">
+        <h3>🔄 Transfer Money</h3>
+        <div class="field">
+          <label>From Account</label>
+          <input id="tr-from" type="text" placeholder="Sender account number">
+        </div>
+        <div class="field">
+          <label>To Account</label>
+          <input id="tr-to" type="text" placeholder="Receiver account number">
+        </div>
+        <div class="field">
+          <label>Amount (₹)</label>
+          <input id="tr-amount" type="number" placeholder="e.g. 1000" min="1">
+        </div>
+        <button class="btn btn-primary" onclick="transfer()">⇄ Transfer</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  function switchTab(id, el) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    el.classList.add("active");
+    document.getElementById("sec-" + id).classList.add("active");
+  }
+
+  function showToast(msg, type = "success") {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove("show"), 3200);
+  }
+
+  function logout() {
+    localStorage.removeItem("user");
+    window.location = "login.html";
+  }
+
+  function loadCustomers() {
+    const tbody = document.getElementById("custTable");
+    tbody.innerHTML = `<tr><td colspan="5" class="loading">Loading…</td></tr>`;
+    fetch("http://localhost:3000/admin/customers")
+      .then(r => r.json())
+      .then(data => {
+        if (!data.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="5">No customers found</td></tr>`; return; }
+        tbody.innerHTML = data.map(c => `
+          <tr>
+            <td style="color:var(--ink-muted);font-size:13px">#${c.customer_id}</td>
+            <td style="font-weight:500">${c.name}</td>
+            <td>${c.email || '—'}</td>
+            <td>${c.phone || '—'}</td>
+            <td><button class="btn btn-danger btn-sm" onclick="deleteCustomer(${c.customer_id}, this)">🗑 Delete</button></td>
+          </tr>`).join("");
+      })
+      .catch(() => showToast("Failed to load customers", "error"));
+  }
+
+  function deleteCustomer(id, btn) {
+    if (!confirm("Delete this customer? This cannot be undone.")) return;
+    btn.disabled = true; btn.textContent = "…";
+    fetch(`http://localhost:3000/admin/deleteCustomer/${id}`, { method: "DELETE" })
+      .then(r => r.text())
+      .then(msg => { showToast("✓ " + msg); loadCustomers(); })
+      .catch(() => showToast("Delete failed", "error"));
+  }
+
+  function loadAccounts() {
+    const tbody = document.getElementById("accTable");
+    tbody.innerHTML = `<tr><td colspan="4" class="loading">Loading…</td></tr>`;
+    fetch("http://localhost:3000/admin/accounts")
+      .then(r => r.json())
+      .then(data => {
+        if (!data.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="4">No accounts found</td></tr>`; return; }
+        tbody.innerHTML = data.map(a => `
+          <tr>
+            <td style="font-weight:500">${a.name}</td>
+            <td style="font-family:monospace;font-size:13px">${a.account_number || '—'}</td>
+            <td><strong>₹${Number(a.balance).toLocaleString('en-IN')}</strong></td>
+            <td><span class="badge badge-green">Active</span></td>
+          </tr>`).join("");
+      })
+      .catch(() => showToast("Failed to load accounts", "error"));
+  }
+
+  function loadTransactions() {
+    const tbody = document.getElementById("txnTable");
+    tbody.innerHTML = `<tr><td colspan="4" class="loading">Loading…</td></tr>`;
+    fetch("http://localhost:3000/admin/transactions")
+      .then(r => r.json())
+      .then(data => {
+        if (!data.length) { tbody.innerHTML = `<tr class="empty-row"><td colspan="4">No transactions found</td></tr>`; return; }
+        tbody.innerHTML = data.map(t => {
+          const isCredit = t.transaction_type?.toLowerCase() === "deposit";
+          return `
+          <tr>
+            <td style="font-weight:500">${t.name}</td>
+            <td><span class="badge ${isCredit ? 'badge-green' : 'badge-blue'}">${t.transaction_type}</span></td>
+            <td style="font-weight:600; color:${isCredit ? 'var(--green)' : 'var(--ink)'}">
+              ${isCredit ? '+' : '−'}₹${Number(t.amount).toLocaleString('en-IN')}
+            </td>
+            <td style="color:var(--ink-muted);font-size:13px">${t.date || '—'}</td>
+          </tr>`;
+        }).join("");
+      })
+      .catch(() => showToast("Failed to load transactions", "error"));
+  }
+
+  function addCustomer() {
+    const name = document.getElementById("name").value.trim();
+    const address = document.getElementById("address").value.trim();
+    const phone = document.getElementById("phone").value.trim();
+    const email = document.getElementById("email").value.trim();
+    if (!name || !phone || !email) { showToast("Please fill Name, Phone & Email", "error"); return; }
+    fetch("http://localhost:3000/addCustomer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, address, phone, email })
+    })
+    .then(r => r.json())
+    .then(data => {
+      const el = document.getElementById("addResult");
+      document.getElementById("addResultText").innerHTML =
+        `New customer created — Username: <span>${data.username}</span> · Password: <span>${data.password}</span>`;
+      el.style.display = "inline-flex";
+      showToast("✓ Customer created successfully");
+    })
+    .catch(() => showToast("Error creating customer", "error"));
+  }
+
+  function clearAddForm() {
+    ["name","address","phone","email"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("addResult").style.display = "none";
+  }
+
+  function deposit() {
+    const account_number = document.getElementById("dep-accNo").value.trim();
+    const amount = document.getElementById("dep-amount").value;
+    if (!account_number || !amount) { showToast("Enter account number and amount", "error"); return; }
+    fetch("http://localhost:3000/deposit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ account_number, amount })
+    }).then(r => r.text()).then(msg => {
+      showToast("✓ " + msg);
+      document.getElementById("dep-accNo").value = "";
+      document.getElementById("dep-amount").value = "";
+    }).catch(() => showToast("Deposit failed", "error"));
+  }
+
+  function withdraw() {
+    const account_number = document.getElementById("wd-accNo").value.trim();
+    const amount = document.getElementById("wd-amount").value;
+    if (!account_number || !amount) { showToast("Enter account number and amount", "error"); return; }
+    fetch("http://localhost:3000/withdraw", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ account_number, amount })
+    }).then(r => r.text()).then(msg => {
+      showToast(msg.toLowerCase().includes("success") ? "✓ " + msg : msg,
+                msg.toLowerCase().includes("success") ? "success" : "error");
+      document.getElementById("wd-accNo").value = "";
+      document.getElementById("wd-amount").value = "";
+    }).catch(() => showToast("Withdrawal failed", "error"));
+  }
+
+  function transfer() {
+    const from = document.getElementById("tr-from").value.trim();
+    const to = document.getElementById("tr-to").value.trim();
+    const amount = document.getElementById("tr-amount").value;
+    if (!from || !to || !amount) { showToast("Enter all transfer details", "error"); return; }
+    if (from === to) { showToast("Cannot transfer to same account", "error"); return; }
+    fetch("http://localhost:3000/transfer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ from_account: from, to_account: to, amount })
+    })
+    .then(res => res.text())
+    .then(msg => {
+      showToast(msg.includes("success") ? "✓ " + msg : msg,
+                msg.includes("success") ? "success" : "error");
+      document.getElementById("tr-from").value = "";
+      document.getElementById("tr-to").value = "";
+      document.getElementById("tr-amount").value = "";
+    })
+    .catch(() => showToast("Transfer failed", "error"));
+  }
+</script>
+</body>
+</html>

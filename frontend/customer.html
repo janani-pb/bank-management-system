@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NovaPay · My Account</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #faf8f4;
+    --sand: #f0ebe1;
+    --gold: #c9a84c;
+    --gold-light: #f5edcf;
+    --ink: #1c1a16;
+    --ink-soft: #5c5649;
+    --ink-muted: #9c9589;
+    --green: #2e7d5e;
+    --green-light: #d4ede4;
+    --green-bg: #edf7f3;
+    --red: #c0392b;
+    --red-light: #fdecea;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --border: #e2ddd4;
+    --white: #ffffff;
+    --shadow: 0 2px 12px rgba(28,26,22,0.07);
+    --shadow-md: 0 4px 24px rgba(28,26,22,0.1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── TOP NAV ── */
+  .topbar {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .topbar-left { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 38px; height: 38px;
+    background: var(--ink);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .brand-name { font-family: 'DM Serif Display', serif; font-size: 20px; }
+  .topbar-right { display: flex; align-items: center; gap: 14px; }
+  .user-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--sand);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 14px 6px 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+  .avatar {
+    width: 26px; height: 26px;
+    background: var(--ink);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .btn-logout {
+    padding: 8px 16px;
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--ink-soft); cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-logout:hover { background: var(--sand); color: var(--ink); }
+
+  /* ── TABS ── */
+  .tabs-wrap {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 28px;
+    display: flex; gap: 4px;
+  }
+  .tab {
+    padding: 16px 20px;
+    font-size: 14px; font-weight: 500;
+    color: var(--ink-muted); cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 7px;
+  }
+  .tab:hover { color: var(--ink); }
+  .tab.active { color: var(--ink); border-bottom-color: var(--gold); }
+
+  /* ── MAIN ── */
+  .main {
+    padding: 28px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .section { display: none; animation: fadeIn 0.25s ease; }
+  .section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* ── HERO BALANCE ── */
+  .hero {
+    background: linear-gradient(135deg, var(--ink) 0%, #2d2a24 100%);
+    border-radius: 20px;
+    padding: 32px;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .hero::after {
+    content: '🏦';
+    position: absolute;
+    right: 28px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 64px;
+    opacity: 0.08;
+  }
+  .hero-label {
+    font-size: 12px; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    opacity: 0.5; margin-bottom: 8px;
+  }
+  .hero-balance {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    letter-spacing: -1px;
+    margin-bottom: 6px;
+  }
+  .hero-accno {
+    font-size: 13px; opacity: 0.45;
+    font-family: monospace; letter-spacing: 1px;
+  }
+
+  /* ── ACCOUNT CARDS ── */
+  .acc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .acc-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 24px;
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .acc-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+  .acc-card-label { font-size: 12px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 4px; }
+  .acc-card-no { font-family: monospace; font-size: 15px; color: var(--ink-soft); margin-bottom: 14px; }
+  .acc-card-bal { font-family: 'DM Serif Display', serif; font-size: 28px; color: var(--ink); }
+  .acc-card-status { display: inline-flex; align-items: center; gap: 5px; background: var(--green-bg); color: var(--green); font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 20px; margin-top: 10px; }
+  .dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; }
+
+  /* ── SECTION HEADER ── */
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 22px; }
+  .section-sub { font-size: 13.5px; color: var(--ink-muted); margin-top: 2px; }
+
+  .btn {
+    padding: 9px 18px;
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 500;
+    cursor: pointer; transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #2c2a24; }
+
+  /* ── TABLE ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--sand); }
+  th { text-align: left; padding: 12px 16px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.7px; text-transform: uppercase; color: var(--ink-soft); }
+  td { padding: 14px 16px; font-size: 14px; border-top: 1px solid var(--border); }
+  tr:hover td { background: var(--cream); }
+  .empty-row td { text-align: center; color: var(--ink-muted); font-style: italic; padding: 36px; }
+
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+  .badge-green { background: var(--green-bg); color: var(--green); }
+  .badge-blue { background: var(--blue-light); color: var(--blue); }
+
+  /* ── TRANSFER FORM ── */
+  .transfer-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .form-input {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--ink);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    appearance: none;
+  }
+  .form-input::placeholder { color: var(--ink-muted); }
+  .form-input:focus {
+    border-color: var(--gold);
+    background: var(--white);
+    box-shadow: 0 0 0 3px var(--gold-light);
+  }
+  .form-input:hover:not(:focus) { border-color: #c8c3b8; }
+
+  .transfer-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    grid-column: 1 / -1;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .transfer-divider::before,
+  .transfer-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .transfer-footer {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+  .transfer-note {
+    font-size: 13px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    padding: 13px 18px; border-radius: 12px;
+    font-size: 14px; font-weight: 500;
+    box-shadow: var(--shadow-md);
+    transform: translateY(60px); opacity: 0;
+    transition: all 0.3s cubic-bezier(0.22,1,0.36,1);
+    z-index: 999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { background: var(--green); color: #fff; }
+  .toast.error { background: var(--red); color: #fff; }
+
+  .loading { text-align: center; padding: 28px; color: var(--ink-muted); font-size: 14px; }
+  @media (max-width: 600px) {
+    .acc-grid { grid-template-columns: 1fr; }
+    .transfer-grid { grid-template-columns: 1fr; }
+    .transfer-footer { flex-direction: column; align-items: flex-start; gap: 12px; }
+    .main { padding: 16px; }
+    .topbar { padding: 0 16px; }
+    .tabs-wrap { padding: 0 16px; overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="topbar">
+  <div class="topbar-left">
+    <div class="brand-icon">🏦</div>
+    <span class="brand-name">Bank Management</span>
+  </div>
+  <div class="topbar-right">
+    <div class="user-chip">
+      <div class="avatar" id="userInitial">?</div>
+      <span id="userName">Customer</span>
+    </div>
+    <button class="btn-logout" onclick="logout()">← Sign Out</button>
+  </div>
+</nav>
+
+<!-- TABS -->
+<div class="tabs-wrap">
+  <div class="tab active" onclick="switchTab('accounts', this)">
+    <span>🏦</span> My Accounts
+  </div>
+  <div class="tab" onclick="switchTab('transactions', this)">
+    <span>📋</span> Transactions
+  </div>
+  <div class="tab" onclick="switchTab('transfer', this)">
+    <span>💸</span> Transfer
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- ACCOUNTS SECTION -->
+  <div class="section active" id="sec-accounts">
+    <div class="hero" id="heroBlock" style="display:none">
+      <div class="hero-label">Total Balance</div>
+      <div class="hero-balance" id="heroBalance">₹0</div>
+      <div class="hero-accno" id="heroAccNo">Loading accounts…</div>
+    </div>
+    <div class="section-header">
+      <div>
+        <div class="section-title">My Accounts</div>
+        <div class="section-sub">All your linked bank accounts</div>
+      </div>
+      <button class="btn btn-primary" onclick="loadAccounts()">↻ Refresh</button>
+    </div>
+    <div id="accCards" class="acc-grid">
+      <div class="acc-card" style="opacity:.5; pointer-events:none">
+        <div class="acc-card-label">Account</div>
+        <div class="acc-card-no">Click Refresh to load</div>
+        <div class="acc-card-bal">₹ —</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSACTIONS SECTION -->
+  <div class="section" id="sec-transactions">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Transaction History</div>
+        <div class="section-sub">Your recent banking activity</div>
+      </div>
+      <button class="btn btn-primary" onclick="loadTransactions()">↻ Refresh</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Amount</th>
+              <th>Account</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="txnTable">
+            <tr class="empty-row">
+              <td colspan="4">Click Refresh to load transactions</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSFER SECTION -->
+  <div class="section" id="sec-transfer">
+
+    <div class="section-header">
+      <div>
+        <div class="section-title">Transfer Money</div>
+        <div class="section-sub">Send money securely to another account</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="padding: 28px;">
+        <div class="transfer-grid">
+
+          <!-- From Account -->
+          <div class="form-field">
+            <label class="form-label">From Account</label>
+            <input id="fromAcc" class="form-input" type="text" placeholder="Your account number">
+          </div>
+
+          <!-- To Account -->
+          <div class="form-field">
+            <label class="form-label">To Account</label>
+            <input id="toAcc" class="form-input" type="text" placeholder="Receiver account number">
+          </div>
+
+          <!-- Divider -->
+          <div class="transfer-divider">Transfer Details</div>
+
+          <!-- Amount - full width -->
+          <div class="form-field full">
+            <label class="form-label">Amount</label>
+            <input id="transferAmt" class="form-input" type="number" placeholder="Enter amount in ₹" min="1"
+              style="font-family: 'DM Serif Display', serif; font-size: 20px; padding: 14px 18px; letter-spacing: -0.5px;">
+          </div>
+
+          <!-- Footer -->
+          <div class="transfer-footer">
+            <span class="transfer-note">
+              🔒 Transfers are encrypted and secured
+            </span>
+            <button class="btn btn-primary" style="padding: 12px 28px; font-size: 15px;" onclick="transfer()">
+              💸 Transfer Now
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+  const user = JSON.parse(localStorage.getItem("user") || "{}");
+  if (!user || !user.customer_id) window.location = "login.html";
+
+  const nameEl = document.getElementById("userName");
+  const initEl = document.getElementById("userInitial");
+  if (user.name) {
+    nameEl.textContent = user.name;
+    initEl.textContent = user.name.charAt(0).toUpperCase();
+  } else if (user.username) {
+    nameEl.textContent = user.username;
+    initEl.textContent = user.username.charAt(0).toUpperCase();
+  }
+
+  function switchTab(id, el) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    el.classList.add("active");
+    document.getElementById("sec-" + id).classList.add("active");
+  }
+
+  function showToast(msg, type = "success") {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.className = `toast ${type} show`;
+    setTimeout(() => t.classList.remove("show"), 3000);
+  }
+
+  function logout() {
+    localStorage.removeItem("user");
+    window.location = "login.html";
+  }
+
+  function loadAccounts() {
+    const container = document.getElementById("accCards");
+    container.innerHTML = `<div class="loading" style="grid-column:1/-1">Loading your accounts…</div>`;
+    fetch(`http://localhost:3000/customer/accounts/${user.customer_id}`)
+      .then(r => r.json())
+      .then(data => {
+        if (!data.length) {
+          container.innerHTML = `<div class="loading" style="grid-column:1/-1;color:var(--ink-muted)">No accounts found</div>`;
+          return;
+        }
+        const total = data.reduce((s, a) => s + Number(a.balance || 0), 0);
+        const hero = document.getElementById("heroBlock");
+        document.getElementById("heroBalance").textContent = `₹${total.toLocaleString('en-IN')}`;
+        document.getElementById("heroAccNo").textContent = `${data.length} account${data.length > 1 ? 's' : ''} linked`;
+        hero.style.display = "block";
+        container.innerHTML = data.map(a => `
+          <div class="acc-card">
+            <div class="acc-card-label">Savings Account</div>
+            <div class="acc-card-no">${a.account_number || '—'}</div>
+            <div class="acc-card-bal">₹${Number(a.balance).toLocaleString('en-IN')}</div>
+            <div class="acc-card-status"><span class="dot"></span> Active</div>
+          </div>`).join("");
+      })
+      .catch(() => showToast("Failed to load accounts", "error"));
+  }
+
+  function loadTransactions() {
+    const tbody = document.getElementById("txnTable");
+    tbody.innerHTML = `<tr><td colspan="4" class="loading">Loading…</td></tr>`;
+    fetch(`http://localhost:3000/customer/transactions/${user.customer_id}`)
+      .then(r => r.json())
+      .then(data => {
+        if (!data.length) {
+          tbody.innerHTML = `<tr class="empty-row"><td colspan="4">No transactions yet</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = data.map(t => {
+          const isDeposit = t.transaction_type?.toLowerCase() === "deposit";
+          return `
+          <tr>
+            <td><span class="badge ${isDeposit ? 'badge-green' : 'badge-blue'}">${t.transaction_type}</span></td>
+            <td style="font-weight:600; color:${isDeposit ? 'var(--green)' : 'var(--ink)'}">
+              ${isDeposit ? '+' : '−'}₹${Number(t.amount).toLocaleString('en-IN')}
+            </td>
+            <td style="font-family:monospace;font-size:13px;color:var(--ink-muted)">${t.account_number || '—'}</td>
+            <td style="color:var(--ink-muted);font-size:13px">${t.date || '—'}</td>
+          </tr>`;
+        }).join("");
+      })
+      .catch(() => showToast("Failed to load transactions", "error"));
+  }
+
+  function transfer() {
+    const from = document.getElementById("fromAcc").value;
+    const to = document.getElementById("toAcc").value;
+    const amount = document.getElementById("transferAmt").value;
+    if (!from || !to || !amount) { showToast("Fill all fields", "error"); return; }
+    fetch("http://localhost:3000/transfer", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ from_account: from, to_account: to, amount: amount })
+    })
+    .then(res => res.text())
+    .then(msg => showToast(msg))
+    .catch(() => showToast("Transfer failed", "error"));
+  }
+
+  loadAccounts();
+</script>
+</body>
+</html>
